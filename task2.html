@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Advanced Stopwatch</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background: linear-gradient(135deg, #141e30, #243b55);
+      color:white;
+    }
+
+    .container{
+      width:380px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      border-radius:20px;
+      padding:30px;
+      text-align:center;
+      box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    h1{
+      margin-bottom:20px;
+      font-size:32px;
+      letter-spacing:1px;
+    }
+
+    .time{
+      font-size:48px;
+      font-weight:bold;
+      margin:20px 0;
+      color:#00ffcc;
+    }
+
+    .buttons{
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:20px;
+    }
+
+    button{
+      padding:12px 20px;
+      border:none;
+      border-radius:10px;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.3s;
+      font-weight:bold;
+    }
+
+    .start{
+      background:#00c853;
+      color:white;
+    }
+
+    .pause{
+      background:#ffab00;
+      color:white;
+    }
+
+    .reset{
+      background:#d50000;
+      color:white;
+    }
+
+    .lap{
+      background:#2962ff;
+      color:white;
+    }
+
+    button:hover{
+      transform:scale(1.05);
+      opacity:0.9;
+    }
+
+    .laps{
+      margin-top:25px;
+      max-height:220px;
+      overflow-y:auto;
+      text-align:left;
+      padding-right:5px;
+    }
+
+    .laps h2{
+      margin-bottom:10px;
+      font-size:22px;
+      text-align:center;
+    }
+
+    .lap-item{
+      background:rgba(255,255,255,0.12);
+      padding:10px;
+      border-radius:8px;
+      margin-bottom:10px;
+      display:flex;
+      justify-content:space-between;
+    }
+
+    .laps::-webkit-scrollbar{
+      width:5px;
+    }
+
+    .laps::-webkit-scrollbar-thumb{
+      background:#00ffcc;
+      border-radius:10px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>⏱ Stopwatch</h1>
+
+    <div class="time" id="display">
+      00:00:00
+    </div>
+
+    <div class="buttons">
+      <button class="start" onclick="startStopwatch()">Start</button>
+      <button class="pause" onclick="pauseStopwatch()">Pause</button>
+      <button class="reset" onclick="resetStopwatch()">Reset</button>
+      <button class="lap" onclick="recordLap()">Lap</button>
+    </div>
+
+    <div class="laps">
+      <h2>Lap Times</h2>
+      <div id="lapContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    let seconds = 0;
+    let minutes = 0;
+    let hours = 0;
+
+    let timer = null;
+    let running = false;
+    let lapCounter = 1;
+
+    function updateDisplay(){
+      let h = hours < 10 ? "0" + hours : hours;
+      let m = minutes < 10 ? "0" + minutes : minutes;
+      let s = seconds < 10 ? "0" + seconds : seconds;
+
+      document.getElementById("display").innerText = `${h}:${m}:${s}`;
+    }
+
+    function stopwatch(){
+      seconds++;
+
+      if(seconds == 60){
+        seconds = 0;
+        minutes++;
+      }
+
+      if(minutes == 60){
+        minutes = 0;
+        hours++;
+      }
+
+      updateDisplay();
+    }
+
+    function startStopwatch(){
+      if(!running){
+        timer = setInterval(stopwatch, 1000);
+        running = true;
+      }
+    }
+
+    function pauseStopwatch(){
+      clearInterval(timer);
+      running = false;
+    }
+
+    function resetStopwatch(){
+      clearInterval(timer);
+
+      seconds = 0;
+      minutes = 0;
+      hours = 0;
+
+      running = false;
+      lapCounter = 1;
+
+      updateDisplay();
+
+      document.getElementById("lapContainer").innerHTML = "";
+    }
+
+    function recordLap(){
+      if(hours === 0 && minutes === 0 && seconds === 0){
+        return;
+      }
+
+      const lapTime = document.getElementById("display").innerText;
+
+      const lapDiv = document.createElement("div");
+      lapDiv.classList.add("lap-item");
+
+      lapDiv.innerHTML = `
+        <span>Lap ${lapCounter}</span>
+        <span>${lapTime}</span>
+      `;
+
+      document.getElementById("lapContainer").prepend(lapDiv);
+
+      lapCounter++;
+    }
+
+    updateDisplay();
+  </script>
+
+</body>
+</html>
